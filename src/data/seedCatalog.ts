@@ -1,0 +1,138 @@
+import type { Product } from '../types/store';
+
+export const HERO_BOUTIQUE_DARK_URL =
+  '/src/assets/images/hero_boutique_dark_store_1797490386078.jpg';
+
+export const HERO_IMAGE_URL =
+  '/src/assets/images/hero_stationery_desk_1797332723649.jpg';
+
+export const SEED_PRODUCTS: Product[] = [
+  {
+    id: 'archival-linen-a5-notebook',
+    sku: 'AG-NB-101',
+    name: 'Archival Linen A5 Hardcover Notebook',
+    category: 'Notebooks',
+    description:
+      'Flat-opening hardcover notebook in woven cloth with thick 120 GSM cream paper built for fountain pens and daily journaling.',
+    priceNpr: 680,
+    stock: 34,
+    lowStockThreshold: 8,
+    unit: 'Single Book',
+    specs: 'A5 · 192 Pages · 120 GSM Cream Paper',
+    imageUrl: '/src/assets/images/product_linen_notebook_1797332726225.jpg',
+    featured: true,
+    active: true,
+  },
+  {
+    id: 'brass-matte-fountain-pen-set',
+    sku: 'AG-PN-204',
+    name: 'Brushed Brass & Matte Fountain Pen Set',
+    category: 'Pens & Writing',
+    description:
+      'Weighted matte metal pen paired with a solid brushed brass grip, smooth fine nib, refill converter, and 30ml cobalt bottled ink.',
+    priceNpr: 1650,
+    stock: 18,
+    lowStockThreshold: 5,
+    unit: 'Pen + 30ml Ink',
+    specs: '0.5mm Fine Nib · Brass Trim · Bottled Cobalt Ink',
+    imageUrl: '/src/assets/images/product_fountain_pens_1797332725329.jpg',
+    featured: true,
+    active: true,
+  },
+  {
+    id: 'studio-24pan-watercolor-tin',
+    sku: 'AG-AR-301',
+    name: 'Studio 24-Pan Artist Watercolor Set',
+    category: 'Art Supplies',
+    description:
+      'Rich mineral watercolor half-pans inside a hinged enamel travel tin with mixing wells and two round artist brushes.',
+    priceNpr: 1890,
+    stock: 14,
+    lowStockThreshold: 5,
+    unit: '24-Pan Tin + Brushes',
+    specs: '24 Half-Pans · Sizes #4 & #8 Brushes',
+    imageUrl: '/src/assets/images/product_watercolor_art_1797332726790.jpg',
+    featured: true,
+    active: true,
+  },
+  {
+    id: 'architect-markers-graphite-kit',
+    sku: 'AG-AR-309',
+    name: 'Architectural Marker & Graphite Sketch Kit',
+    category: 'Art Supplies',
+    description:
+      'Drafting studio bundle combining 10 dual-tip illustration markers, a 12-grade graphite pencil tin, and a heavy spiral sketchpad.',
+    priceNpr: 2250,
+    stock: 11,
+    lowStockThreshold: 4,
+    unit: 'Complete Studio Kit',
+    specs: '10 Dual-Tip Markers · 12 Pencils (4H-6B) · A4 Pad',
+    imageUrl: '/src/assets/images/product_sketch_markers_1797332726806.jpg',
+    featured: true,
+    active: true,
+  },
+  {
+    id: 'executive-desk-journal-kit',
+    sku: 'AG-DK-402',
+    name: 'Stitched Journal & Brass Desk Tray Kit',
+    category: 'Desk Essentials',
+    description:
+      'Workspace bundle with a stitched charcoal journal, solid 20cm brass ruler, five pastel highlighters, and a wooden pen tray.',
+    priceNpr: 1980,
+    stock: 9,
+    lowStockThreshold: 4,
+    unit: '4-Piece Desk Bundle',
+    specs: 'B5 Journal · 20cm Brass Ruler · 5 Highlighters · Tray',
+    imageUrl: '/src/assets/images/product_desk_organizer_1797332727273.jpg',
+    featured: true,
+    active: true,
+  },
+  {
+    id: 'exam-grid-notebook-pack',
+    sku: 'AG-NB-115',
+    name: 'Engineering Grid Notebook (Pack of 3)',
+    category: 'Notebooks',
+    description:
+      'Three matte-cover notebooks with 5mm architectural dot-grid pages tailored for university math, physics, and study notes.',
+    priceNpr: 540,
+    stock: 46,
+    lowStockThreshold: 10,
+    unit: 'Pack of 3 Books',
+    specs: 'B5 · 120 Pages Each · 90 GSM · 5mm Grid',
+    imageUrl: 'svg:grid-notebook-pack',
+    featured: false,
+    active: true,
+  },
+  {
+    id: 'precision-fineliner-01-08-set',
+    sku: 'AG-PN-218',
+    name: 'Waterproof Technical Fineliner Set (6 Sizes)',
+    category: 'Pens & Writing',
+    description:
+      'Pigment ink technical drawing pens in six calibrated tip sizes from 0.05mm to 0.8mm for crisp sketching and drafting.',
+    priceNpr: 790,
+    stock: 27,
+    lowStockThreshold: 6,
+    unit: 'Set of 6 Pens',
+    specs: '0.05 to 0.8mm · Waterproof Pigment Black Ink',
+    imageUrl: 'svg:technical-fineliner-set',
+    featured: false,
+    active: true,
+  },
+  {
+    id: 'cold-press-cotton-pad-a4',
+    sku: 'AG-AR-324',
+    name: '300 GSM Cold-Press Cotton Watercolor Pad',
+    category: 'Art Supplies',
+    description:
+      'Heavyweight cotton watercolor block glued along two edges to stay flat under wet washes and layered gouache painting.',
+    priceNpr: 920,
+    stock: 22,
+    lowStockThreshold: 6,
+    unit: '20-Sheet A4 Pad',
+    specs: 'A4 · 300 GSM · 100% Cotton · Cold-Press',
+    imageUrl: 'svg:watercolor-cotton-pad',
+    featured: false,
+    active: true,
+  },
+];

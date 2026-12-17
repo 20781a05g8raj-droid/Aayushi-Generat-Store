@@ -1,0 +1,305 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Primitive Helpers (Phase 3)
+    // =========================================================================
+
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == '20781a05g8raj@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // =========================================================================
+    // Validation Blueprints (Pillar 2 — Anti-Update-Gap)
+    // =========================================================================
+
+    function isValidCategory(cat) {
+      return cat in ['Notebooks', 'Pens & Writing', 'Art Supplies', 'Desk Essentials'];
+    }
+
+    function isValidDeliveryMethod(method) {
+      return method in ['birgunj_express', 'birgunj_standard', 'store_pickup'];
+    }
+
+    function isValidPaymentMethod(method) {
+      return method in ['cod', 'whatsapp_esewa_khalti', 'store_pay'];
+    }
+
+    function isValidOrderStatus(status) {
+      return status in ['received', 'confirmed', 'packed', 'out_for_delivery', 'delivered', 'cancelled'];
+    }
+
+    function isValidProduct(data, productId) {
+      return data.keys().hasAll([
+        'id', 'sku', 'name', 'category', 'description',
+        'priceNpr', 'stock', 'lowStockThreshold', 'unit',
+        'specs', 'imageUrl', 'featured', 'active',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'sku', 'name', 'category', 'description',
+        'priceNpr', 'stock', 'lowStockThreshold', 'unit',
+        'specs', 'imageUrl', 'featured', 'active',
+        'createdAt', 'updatedAt'
+      ])
+      && data.id is string && data.id == productId && data.id.size() >= 2 && data.id.size() <= 64 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.sku is string && data.sku.size() >= 3 && data.sku.size() <= 32 && data.sku.matches('^[A-Z0-9\\-]+$')
+      && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+      && data.category is string && isValidCategory(data.category)
+      && data.description is string && data.description.size() >= 10 && data.description.size() <= 600
+      && data.priceNpr is number && data.priceNpr >= 10 && data.priceNpr <= 250000
+      && data.stock is number && data.stock >= 0 && data.stock <= 10000
+      && data.lowStockThreshold is number && data.lowStockThreshold >= 1 && data.lowStockThreshold <= 500
+      && data.unit is string && data.unit.size() >= 2 && data.unit.size() <= 40
+      && data.specs is string && data.specs.size() >= 2 && data.specs.size() <= 240
+      && data.imageUrl is string && data.imageUrl.size() <= 300
+      && data.featured is bool
+      && data.active is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderItem(item) {
+      return item is map
+        && item.keys().hasAll(['productId', 'name', 'sku', 'unitPriceNpr', 'quantity'])
+        && item.keys().hasOnly(['productId', 'name', 'sku', 'unitPriceNpr', 'quantity'])
+        && item.productId is string && item.productId.size() >= 2 && item.productId.size() <= 64 && item.productId.matches('^[a-zA-Z0-9_\\-]+$')
+        && item.name is string && item.name.size() >= 2 && item.name.size() <= 120
+        && item.sku is string && item.sku.size() >= 3 && item.sku.size() <= 32
+        && item.unitPriceNpr is number && item.unitPriceNpr >= 10 && item.unitPriceNpr <= 250000
+        && item.quantity is number && item.quantity >= 1 && item.quantity <= 100;
+    }
+
+    function isValidOrder(data, orderId) {
+      return data.keys().hasAll([
+        'id', 'trackingCode', 'userId', 'customerName', 'customerPhone',
+        'deliveryArea', 'deliveryAddress', 'deliveryMethod', 'paymentMethod',
+        'notes', 'items', 'subtotalNpr', 'deliveryFeeNpr', 'totalNpr',
+        'status', 'whatsappSent', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'trackingCode', 'userId', 'customerName', 'customerPhone',
+        'deliveryArea', 'deliveryAddress', 'deliveryMethod', 'paymentMethod',
+        'notes', 'items', 'subtotalNpr', 'deliveryFeeNpr', 'totalNpr',
+        'status', 'whatsappSent', 'createdAt', 'updatedAt'
+      ])
+      && data.id is string && data.id == orderId && data.id.size() >= 2 && data.id.size() <= 64 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.trackingCode is string && data.trackingCode.size() >= 6 && data.trackingCode.size() <= 32 && data.trackingCode.matches('^AG-[A-Z0-9\\-]+$')
+      && data.userId is string && data.userId.size() >= 2 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100
+      && data.customerPhone is string && data.customerPhone.size() >= 7 && data.customerPhone.size() <= 20 && data.customerPhone.matches('^[0-9+\\-\\s()]+$')
+      && data.deliveryArea is string && data.deliveryArea.size() >= 2 && data.deliveryArea.size() <= 80
+      && data.deliveryAddress is string && data.deliveryAddress.size() >= 4 && data.deliveryAddress.size() <= 240
+      && data.deliveryMethod is string && isValidDeliveryMethod(data.deliveryMethod)
+      && data.paymentMethod is string && isValidPaymentMethod(data.paymentMethod)
+      && data.notes is string && data.notes.size() <= 300
+      && data.items is list && data.items.size() >= 1 && data.items.size() <= 25 && isValidOrderItem(data.items[0])
+      && data.subtotalNpr is number && data.subtotalNpr >= 10 && data.subtotalNpr <= 2000000
+      && data.deliveryFeeNpr is number && data.deliveryFeeNpr >= 0 && data.deliveryFeeNpr <= 10000
+      && data.totalNpr is number && data.totalNpr == data.subtotalNpr + data.deliveryFeeNpr
+      && data.status is string && isValidOrderStatus(data.status)
+      && data.whatsappSent is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderTracking(data, trackingCode) {
+      return data.keys().hasAll([
+        'trackingCode', 'orderId', 'userId', 'status', 'deliveryMethod',
+        'deliveryArea', 'itemCount', 'itemSummary', 'totalNpr',
+        'estimatedDelivery', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'trackingCode', 'orderId', 'userId', 'status', 'deliveryMethod',
+        'deliveryArea', 'itemCount', 'itemSummary', 'totalNpr',
+        'estimatedDelivery', 'createdAt', 'updatedAt'
+      ])
+      && data.trackingCode is string && data.trackingCode == trackingCode && data.trackingCode.size() >= 6 && data.trackingCode.size() <= 32 && data.trackingCode.matches('^AG-[A-Z0-9\\-]+$')
+      && data.orderId is string && data.orderId.size() >= 2 && data.orderId.size() <= 64 && data.orderId.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.userId is string && data.userId.size() >= 2 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.status is string && isValidOrderStatus(data.status)
+      && data.deliveryMethod is string && isValidDeliveryMethod(data.deliveryMethod)
+      && data.deliveryArea is string && data.deliveryArea.size() >= 2 && data.deliveryArea.size() <= 80
+      && data.itemCount is number && data.itemCount >= 1 && data.itemCount <= 500
+      && data.itemSummary is string && data.itemSummary.size() >= 2 && data.itemSummary.size() <= 300
+      && data.totalNpr is number && data.totalNpr >= 10 && data.totalNpr <= 2010000
+      && data.estimatedDelivery is string && data.estimatedDelivery.size() >= 2 && data.estimatedDelivery.size() <= 80
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 120
+        && data.role is string && data.role in ['owner', 'manager']
+        && data.createdAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection: /products/{productId}
+    // Public read catalog; Admin full CRUD; Verified user checkout stock decrement
+    // =========================================================================
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if resource.data.active == true || isAdmin();
+
+      allow create: if isVerified()
+        && isValidId(productId)
+        && isValidProduct(incoming(), productId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isVerified()
+        && isValidId(productId)
+        && isValidProduct(incoming(), productId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Tier 1: Store Admin can modify any non-immutable product field
+          isAdmin()
+          // Tier 2: Verified customer checkout action can strictly decrement stock only
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['stock', 'updatedAt'])
+            && incoming().stock < existing().stock
+            && incoming().stock >= 0
+          )
+        );
+
+      allow delete: if isVerified() && isValidId(productId) && isAdmin();
+    }
+
+    // =========================================================================
+    // Collection: /orders/{orderId} (PII Isolated)
+    // =========================================================================
+    match /orders/{orderId} {
+      allow get: if isSignedIn()
+        && isValidId(orderId)
+        && (existing().userId == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn()
+        && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(orderId)
+        && isValidOrder(incoming(), orderId)
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'received'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/orderTracking/$(incoming().trackingCode));
+
+      allow update: if isVerified()
+        && isValidId(orderId)
+        && isValidOrder(incoming(), orderId)
+        && incoming().id == existing().id
+        && incoming().trackingCode == existing().trackingCode
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Tier 1: Store Admin can update order status / fulfillment state
+          isAdmin()
+          // Tier 2: Owning customer can only mark whatsappSent = true while not in terminal state
+          || (
+            existing().userId == request.auth.uid
+            && !(existing().status in ['delivered', 'cancelled'])
+            && incoming().diff(existing()).affectedKeys().hasOnly(['whatsappSent', 'updatedAt'])
+            && incoming().whatsappSent == true
+          )
+        );
+
+      allow delete: if isVerified() && isValidId(orderId) && isAdmin();
+    }
+
+    // =========================================================================
+    // Collection: /orderTracking/{trackingCode} (Public-Safe Split Collection)
+    // =========================================================================
+    match /orderTracking/{trackingCode} {
+      // Single-document lookup by exact tracking code (zero PII)
+      allow get: if isValidId(trackingCode) && trackingCode.matches('^AG-[A-Z0-9\\-]+$');
+      // Explicitly forbid list scraping
+      allow list: if false;
+
+      allow create: if isVerified()
+        && isValidId(trackingCode)
+        && isValidOrderTracking(incoming(), trackingCode)
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'received'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/orders/$(incoming().orderId));
+
+      allow update: if isVerified()
+        && isValidId(trackingCode)
+        && isValidOrderTracking(incoming(), trackingCode)
+        && incoming().trackingCode == existing().trackingCode
+        && incoming().orderId == existing().orderId
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow delete: if isVerified() && isValidId(trackingCode) && isAdmin();
+    }
+
+    // =========================================================================
+    // Collection: /admins/{adminUid} (RBAC Allowlist)
+    // =========================================================================
+    match /admins/{adminUid} {
+      allow get: if isVerified()
+        && isValidId(adminUid)
+        && (request.auth.uid == adminUid || isAdmin());
+
+      allow list: if isVerified() && isAdmin();
+
+      allow create: if isVerified()
+        && isValidId(adminUid)
+        && isValidAdminRecord(incoming())
+        && incoming().createdAt == request.time
+        && isBootstrappedAdmin();
+
+      allow update: if isVerified()
+        && isValidId(adminUid)
+        && isValidAdminRecord(incoming())
+        && incoming().createdAt == existing().createdAt
+        && isBootstrappedAdmin();
+
+      allow delete: if isVerified() && isValidId(adminUid) && isBootstrappedAdmin();
+    }
+  }
+}

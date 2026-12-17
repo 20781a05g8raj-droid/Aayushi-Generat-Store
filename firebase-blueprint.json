@@ -1,0 +1,315 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A stationery or art supply product sold by Aayushi General with real-time stock levels.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sku": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Notebooks", "Pens & Writing", "Art Supplies", "Desk Essentials"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "priceNpr": {
+          "type": "number",
+          "description": "Retail price in Nepalese Rupees (NPR)."
+        },
+        "stock": {
+          "type": "number",
+          "description": "Current available inventory count."
+        },
+        "lowStockThreshold": {
+          "type": "number",
+          "description": "Stock level at which low stock alert triggers."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "specs": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "sku",
+        "name",
+        "category",
+        "description",
+        "priceNpr",
+        "stock",
+        "lowStockThreshold",
+        "unit",
+        "specs",
+        "imageUrl",
+        "featured",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer stationery order with private delivery details (PII isolated).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "trackingCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^AG-[A-Z0-9\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s()]+$"
+        },
+        "deliveryArea": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 240
+        },
+        "deliveryMethod": {
+          "type": "string",
+          "enum": ["birgunj_express", "birgunj_standard", "store_pickup"]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["cod", "whatsapp_esewa_khalti", "store_pay"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of up to 25 ordered line items."
+        },
+        "subtotalNpr": {
+          "type": "number"
+        },
+        "deliveryFeeNpr": {
+          "type": "number"
+        },
+        "totalNpr": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["received", "confirmed", "packed", "out_for_delivery", "delivered", "cancelled"]
+        },
+        "whatsappSent": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "trackingCode",
+        "userId",
+        "customerName",
+        "customerPhone",
+        "deliveryArea",
+        "deliveryAddress",
+        "deliveryMethod",
+        "paymentMethod",
+        "notes",
+        "items",
+        "subtotalNpr",
+        "deliveryFeeNpr",
+        "totalNpr",
+        "status",
+        "whatsappSent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Public-safe split-collection tracking document containing zero customer PII.",
+      "type": "object",
+      "properties": {
+        "trackingCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^AG-[A-Z0-9\\-]+$"
+        },
+        "orderId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["received", "confirmed", "packed", "out_for_delivery", "delivered", "cancelled"]
+        },
+        "deliveryMethod": {
+          "type": "string",
+          "enum": ["birgunj_express", "birgunj_standard", "store_pickup"]
+        },
+        "deliveryArea": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "itemCount": {
+          "type": "number"
+        },
+        "itemSummary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300
+        },
+        "totalNpr": {
+          "type": "number"
+        },
+        "estimatedDelivery": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "trackingCode",
+        "orderId",
+        "userId",
+        "status",
+        "deliveryMethod",
+        "deliveryArea",
+        "itemCount",
+        "itemSummary",
+        "totalNpr",
+        "estimatedDelivery",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted store administrator role document.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "manager"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable product catalog with real-time stock managed by store admins and decremented atomically on checkout."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Private customer order records containing PII, strictly restricted to the owning customer and store admins."
+    },
+    "/orderTracking/{trackingCode}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "PII-free public tracking mirror allowing customers to look up live delivery status by exact tracking code."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Role-based access control allowlist for store administrators."
+    }
+  }
+}
